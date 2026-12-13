@@ -156,6 +156,43 @@ pct exec 202 -- curl -s http://127.0.0.1:3001/api/v1/health
 
 `health` nennt auch, welcher Cache greift (`redis` oder `memory`).
 
+### Discord-Server sichern
+
+Sichert Rollen samt Rechten, den Kanalbaum samt Berechtigungs-Ausnahmen,
+Emojis, Webhooks, Einladungen, Bans, die Rollenzuordnung der Mitglieder und die
+letzten 100 Audit-Log-Eintraege. Liest nur, aendert am Server nichts.
+
+```bash
+pct exec 202 -- bash -c "cd /opt/lunawolves/apps/bot && pnpm backup --out /opt/lunawolves/backups"
+```
+
+Es entstehen zwei Dateien: die Rohdaten als `.json` und ein lesbarer Bericht
+als `.md`. Der Bericht dekodiert die Rechte-Bitmasken in Namen und markiert
+kritische Rechte — damit laesst sich der Server notfalls von Hand nachbauen,
+wofuer eine JSON-Datei zu unhandlich waere.
+
+Was zusaetzliche Bot-Rechte braucht, wird uebersprungen und vermerkt, statt den
+Lauf abzubrechen:
+
+| Teil | Nötiges Recht |
+|---|---|
+| Webhooks | Webhooks verwalten |
+| Einladungen | Server verwalten |
+| Bans | Mitglieder bannen |
+| Audit-Log | Audit-Log einsehen |
+| Mitglieder mit ihren Rollen | privilegierter Intent **SERVER MEMBERS** im Entwicklerportal |
+
+Ohne die Mitgliederliste fehlt die Zuordnung „wer hatte welche Rolle" — der
+Teil, der sich am schlechtesten erraten laesst. Der Schalter sitzt im
+[Entwicklerportal](https://discord.com/developers/applications) unter **Bot →
+Privileged Gateway Intents**.
+
+**Grenzen.** Rollen- und Kanal-IDs lassen sich beim Wiederherstellen nicht
+erhalten; `ADMIN_DISCORD_ROLE_ID`, `OFFICER_ROLE_IDS`, `RAID_CHANNEL_ID` und
+`OFFICER_CHANNEL_ID` muessen danach neu gesetzt werden. Ein Bot kann nur
+Rollen anlegen und vergeben, die unter seiner eigenen hoechsten Rolle liegen.
+Nachrichten und Threads sind nicht enthalten.
+
 ### Update einspielen
 
 ```bash

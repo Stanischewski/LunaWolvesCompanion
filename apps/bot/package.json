@@ -8,7 +8,10 @@
     "build": "tsc --project tsconfig.json",
     "start": "node dist/index.js",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "backup": "node dist/scripts/backup.js",
+    "backup:dev": "tsx src/scripts/backup.ts",
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "discord.js": "^14.16.0",
